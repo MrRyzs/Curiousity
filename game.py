@@ -7,6 +7,7 @@ from ui.select_char import PilihKarakter
 from karakter.karakter import Karakter
 from enemies.enemy import Musuh
 from senjata.pistol import Pistol
+from senjata.boomerang import Boomerang
 from systems.assets import read_json
 from systems.spawn import Spawn
 
@@ -57,6 +58,10 @@ class Game:
             title="Pause",
             select=["Continue", "Retry", "Main Menu"],
         )
+        self.victory = Menu(
+            title="Stage Clear!",
+            select=["Try Again", "Select Character", "Main Menu"]
+        )
         self.condition = "main_menu"
 
     def start_game(self):
@@ -71,7 +76,7 @@ class Game:
             data_musuh=self.data_musuh[self.select_musuh],
             jeda=1.5,
             limit_musuh=6,
-            total=ttl_musuh,
+            total=None,
         )
 
         self.player = Karakter(data, (self.lebar/2, self.tinggi/2))
@@ -85,6 +90,13 @@ class Game:
                 dur=self.player.aspd,
                 range=data_weap["range"],
                 speed=data_weap["rof"],
+            )
+        elif data_weap["tipe"] == "boomerang":
+            self.weap = Boomerang(
+                damage=self.player.atk,
+                dur=self.player.aspd,
+                range=data_weap["range"],
+                speed=data_weap["rof"]
             )
         else:
             raise ValueError(
@@ -101,7 +113,11 @@ class Game:
 
         self.skor = 0
         self.timer = 0
+
         self.stage = 1
+        self.kill_stage = 0
+        self.target_kill = 20
+        self.max_stage = 1
 
     def read_input(self):
         for event in pygame.event.get():
@@ -213,6 +229,25 @@ class Game:
                     elif event.key in (pygame.K_ESCAPE, pygame.K_p):
                         self.condition = "playing"
 
+                elif self.condition == "victory":
+                    if event.key in (pygame.K_UP, pygame.K_w):
+                        self.victory.slide(-1)
+                    elif event.key in (pygame.K_DOWN, pygame.K_s):
+                        self.victory.slide(1)
+                    elif event.key == pygame.K_RETURN:
+                        select = self.victory.active_select()
+
+                        if select == "Try Again":
+                            self.start_game()
+                            self.condition = "playing"
+                        elif select == "Select Character":
+                            self.condition = "select_char"
+                        else:
+                            self.condition = "main_menu"
+
+                    elif event.key in (pygame.K_ESCAPE, pygame.K_p):
+                        self.condition = "main_menu"
+
             elif event.type == pygame.MOUSEBUTTONDOWN:
                 if(
                     self.condition == "playing"
@@ -265,7 +300,21 @@ class Game:
             for musuh in self.list_musuh
         )
 
-        self.skor += (ttl_hp_lama - ttl_hp_baru)
+        jml_kill = ttl_hp_lama - ttl_hp_baru
+
+        self.skor += jml_kill
+
+        if self.game_mode == "stage":
+            self.kill_stage += jml_kill
+
+            while self.kill_stage >= self.target_kill:
+                if self.stage >= self.max_stage:
+                    self.victory.index = 0
+                    self.condition = "victory"
+                    break
+
+                self.kill_stage -= self.target_kill
+                self.stage += 1
 
         # Hapus musuh yang sudah ded
         self.list_musuh = [
@@ -308,6 +357,11 @@ class Game:
             pygame.display.flip()
             return
 
+        if self.condition == "victory":
+            self.victory.gambar(self.layar)
+            pygame.display.flip()
+            return
+
         # Gameplay 
         self.layar.fill(tema.LATAR) 
 
@@ -328,15 +382,18 @@ class Game:
             stage,
         )
 
-        kuota = (
-            str(self.spawn.total)
-            if self.spawn.total is not None
-            else "♾️"
-        )
+        if self.game_mode == "stage":
+            txt = self.font_info.render(
+                f"Target Stage: {self.kill_stage}/{self.target_kill}",
+                True,
+                tema.TEKS_REDUP
+            )
+
+            self.layar.blit(txt,(20, 145))
 
         spawn_txt = self.font_info.render(
             f"Musuh saat ini : {len(self.list_musuh)} | "
-            f"Total Musuh : {self.spawn.spawning}/{kuota}",
+            f"Kill Stage {self.stage}: {self.kill_stage}/{self.target_kill}",
             True,
             tema.TEKS_REDUP
         )

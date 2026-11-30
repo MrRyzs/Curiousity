@@ -4,12 +4,12 @@
         "max_hp": 200,
         "rad": 16,
         "spd": 220,
-        "atk": 40,
+        "atk": 200,
         "aspd": 0.75,
         "color": [109, 247, 200],
         "senjata": {
-            "tipe": "pistol",
-            "range": 600,
+            "tipe": "boomerang",
+            "range": 150,
             "rof": 450 
         },
         "sprite": {
@@ -25,7 +25,7 @@
                     "side": {"row": 1, "count": 8, "fps": 9}
                 },
                 "attack": {
-                    "side": {"row": 2, "count": 8, "fps": 11}
+                    "side": {"row": 2, "count": 7, "fps": 11}
                 }
             }
         }
