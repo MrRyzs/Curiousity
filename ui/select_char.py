@@ -1,5 +1,7 @@
+import pygame
 from ui.menu import Menu
 from ui import tema
+from systems.assets import load_frame
 
 class PilihKarakter(Menu):
     def __init__(self, data_char):
@@ -28,13 +30,49 @@ class PilihKarakter(Menu):
             select=list_name,
         )
 
+        self.prev_frame = {}
+        self.prev_id = None
+        self.prev_start = 0
+        self.offset_y = 120
+
     def active_select(self):
         return self.list_id[self.index]
+
+    def preview_char(self, layar, char_id):
+        sprite = self.data_char[char_id]["sprite"]
+        idle = sprite["animations"]["idle"]["side"]
+
+        if char_id not in self.prev_frame:
+            self.prev_frame[char_id] = load_frame(
+                sprite["file"],
+                sprite["frame_size"],
+                idle["row"],
+                idle["count"],
+                skala=3
+            )
+
+        now = pygame.time.get_ticks()
+
+        if char_id != self.prev_id:
+            self.prev_id = char_id
+            self.prev_start = now
+
+        dtk = (now - self.prev_start) / 1000
+        frame = self.prev_frame[char_id]
+        idx = int(dtk * idle["fps"]) % len(frame)
+        gambar = frame[idx]
+
+        area = gambar.get_rect(
+            center=(layar.get_width() // 2, 
+                    layar.get_height() // 2 - 20)  
+        ) 
+        layar.blit(gambar, area)
 
     def gambar(self, layar):
         super().gambar(layar)
 
         char_id = self.active_select()
+        self.preview_char(layar, char_id)
         data = self.data_char[char_id]
 
         text = (
@@ -49,7 +87,7 @@ class PilihKarakter(Menu):
         layar.blit(
             label,
             label.get_rect(center=(
-                layar.get_width()//2,
-                round(layar.get_height() / 3 + 65)
+                layar.get_width() // 2,
+                layar.get_height() // 2 + 65
             ))
         )

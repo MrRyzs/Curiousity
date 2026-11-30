@@ -7,8 +7,28 @@
         "atk": 40,
         "aspd": 0.75,
         "color": [109, 247, 200],
-        "sprite": "assets/riela.png",
-        "sprite_size": [48, 48]
+        "senjata": {
+            "tipe": "pistol",
+            "range": 600,
+            "rof": 450 
+        },
+        "sprite": {
+            "file": "assets/riela.png",
+            "frame_size": [48, 64],
+            "scale": 2,
+            "side_faces": "right",
+            "animations": {
+                "idle": {
+                    "side": {"row": 0, "count": 8, "fps": 9}
+                },
+                "walk": {
+                    "side": {"row": 1, "count": 8, "fps": 9}
+                },
+                "attack": {
+                    "side": {"row": 2, "count": 8, "fps": 11}
+                }
+            }
+        }
     },
     "test":{
         "name": "Test",

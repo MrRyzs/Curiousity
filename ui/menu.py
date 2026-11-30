@@ -7,6 +7,7 @@ class Menu:
         self.title = title
         self.select = ["Start", "Quit"] if select is None else select
         self.index = 0
+        self.offset_y = 0
 
         self.font_title = pygame.font.Font(None, 72)
         self.font_select = pygame.font.Font(None, 36)
@@ -49,6 +50,6 @@ class Menu:
                 label,
                 label.get_rect(center=(
                     lebar//2,
-                    tinggi//2 + index * 55,
+                    tinggi//2 + self.offset_y + index * 55,
                 ))
             )

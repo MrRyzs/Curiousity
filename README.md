@@ -180,7 +180,8 @@ Pada versi ini, Stage membatasi total spawn hingga 20 musuh, sedangkan Endless t
 | `Menu.gambar(layar)` | Menggambar judul dan menyorot pilihan aktif. |
 | `PilihKarakter.__init__(data_char)` | Membuat menu dari entri karakter yang punya objek sprite dan konfigurasi senjata. |
 | `PilihKarakter.active_select()` | Mengembalikan ID karakter di JSON, misalnya `"nara"`. Dipakai untuk memilih data karakter saat mulai. |
-| `PilihKarakter.gambar(layar)` | Menggambar menu beserta statistik karakter aktif. Navigasinya memakai `Menu.slide()`. |
+| `PilihKarakter.gambar(layar)` | Menggambar menu beserta stati
+stik karakter aktif. Navigasinya memakai `Menu.slide()`. |
 | `HUD.__init__(lebar)` | Menyiapkan font dan posisi tombol Pause. Dipanggil setelah Pygame siap. |
 | `HUD.set_char(player)` | Membuat ikon dari frame idle pertama. Dipanggil ketika mulai atau mengulang run. |
 | `HUD.teks(layar, isi, posisi, tengah=False, besar=False)` | Menggambar label. Dipakai oleh HUD untuk nama, angka, dan informasi permainan. |
