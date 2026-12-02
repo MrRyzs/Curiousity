@@ -1,64 +1,187 @@
 {
-    "riela":{
+    "riela": {
         "name": "Riela",
         "max_hp": 200,
         "rad": 16,
         "spd": 220,
         "atk": 200,
         "aspd": 0.75,
-        "color": [109, 247, 200],
+        "color": [
+            109,
+            247,
+            200
+        ],
         "senjata": {
             "tipe": "boomerang",
             "range": 150,
-            "rof": 450 
+            "rof": 450
         },
         "sprite": {
             "file": "assets/riela.png",
-            "frame_size": [48, 64],
+            "frame_size": [
+                48,
+                64
+            ],
             "scale": 2,
             "side_faces": "right",
             "animations": {
                 "idle": {
-                    "side": {"row": 0, "count": 8, "fps": 9}
+                    "side": {
+                        "row": 0,
+                        "count": 8,
+                        "fps": 9
+                    }
                 },
                 "walk": {
-                    "side": {"row": 1, "count": 8, "fps": 9}
+                    "side": {
+                        "row": 1,
+                        "count": 8,
+                        "fps": 9
+                    }
                 },
                 "attack": {
-                    "side": {"row": 2, "count": 7, "fps": 11}
+                    "side": {
+                        "row": 2,
+                        "count": 7,
+                        "fps": 11
+                    }
                 }
             }
         }
     },
-    "test":{
+    "test": {
         "name": "Test",
         "max_hp": 140,
         "rad": 14,
         "spd": 280,
         "atk": 25,
         "aspd": 0.4,
-        "color": [118, 180, 255],
+        "color": [
+            118,
+            180,
+            255
+        ],
         "senjata": {
             "tipe": "pistol",
             "range": 600,
-            "rof": 450 
+            "rof": 450
         },
         "sprite": {
             "file": "assets/test.png",
-            "frame_size": [48, 48],
+            "frame_size": [
+                48,
+                48
+            ],
             "scale": 2,
             "side_faces": "right",
             "animations": {
                 "idle": {
-                    "side": {"row": 1, "count": 6, "fps": 6}
+                    "side": {
+                        "row": 1,
+                        "count": 6,
+                        "fps": 6
+                    }
                 },
                 "walk": {
-                    "side": {"row": 4, "count": 6, "fps": 10}
+                    "side": {
+                        "row": 4,
+                        "count": 6,
+                        "fps": 10
+                    }
                 },
                 "attack": {
-                    "side": {"row": 7, "count": 4, "fps": 12}
+                    "side": {
+                        "row": 7,
+                        "count": 4,
+                        "fps": 12
+                    }
                 }
             }
+        }
+    },
+    "jack": {
+        "name": "Jack",
+        "max_hp": 220,
+        "rad": 16,
+        "spd": 230,
+        "atk": 45,
+        "aspd": 0.9,
+        "color": [
+            120,
+            200,
+            130
+        ],
+        "senjata": {
+            "tipe": "sabit",
+            "range": 120,
+            "sudut": 140,
+            "delay_hit": 0.36
+        },
+        "skill": {
+            "tipe": "summon_skeleton",
+            "summon": "skeleton",
+            "cooldown": [
+                4,
+                5
+            ],
+            "durasi": 8,
+            "max_aktif": 3,
+            "delay": 0.5,
+            "jarak_muncul": 100,
+            "offset_y": 18
+        },
+        "sprite": {
+            "file": "assets/jack.png",
+            "frame_size": [
+                300,
+                204
+            ],
+            "scale": 1,
+            "anchor": [
+                143,
+                126
+            ],
+            "preview_scale": 1.5,
+            "side_faces": "right",
+            "animations": {
+                "idle": {
+                    "side": {
+                        "row": 0,
+                        "col": 0,
+                        "count": 6,
+                        "fps": 8
+                    }
+                },
+                "walk": {
+                    "side": {
+                        "row": 1,
+                        "col": 0,
+                        "count": 6,
+                        "fps": 10
+                    }
+                },
+                "attack": {
+                    "side": {
+                        "row": 2,
+                        "col": 0,
+                        "count": 9,
+                        "fps": 14
+                    }
+                },
+                "skill": {
+                    "side": {
+                        "row": 5,
+                        "col": 6,
+                        "count": 10,
+                        "fps": 14
+                    }
+                }
+            }
+        },
+        "sfx": {
+            "swing": "assets/sfx/swing.mp3",
+            "hit_musuh": "assets/sfx/ngehit_musuh.mp3",
+            "summon": "assets/sfx/summon.mp3"
         }
     }
 }

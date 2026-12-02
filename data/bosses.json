@@ -1,0 +1,72 @@
+{
+    "frogger": {
+        "name": "Frogger",
+        "max_hp": 3000,
+        "rad": 48,
+        "spd": 85,
+        "atk": 30,
+        "aspd": 1.2,
+        "jeda_muncul": 300,
+        "skala_level": {
+            "hp": 0.6,
+            "atk": 0.3,
+            "spd": 0.06,
+            "spd_maks": 1.6
+        },
+        "skor": 25,
+        "jeda_hurt": 1.5,
+        "durasi_mati": 1.0,
+        "skill": {
+            "jeda": [2.5, 4.0],
+            "tongue": {
+                "damage": 1.2,
+                "jangkauan": 250,
+                "setengah_lebar": 14,
+                "offset_y": -5,
+                "delay_hit": 0.375
+            },
+            "spit": {
+                "damage": 0.8,
+                "jumlah": 3,
+                "sudut": 14,
+                "speed": 380,
+                "range": 650,
+                "rad": 9,
+                "delay": 0.6,
+                "mulut": [28, -30]
+            },
+            "heal": {
+                "batas_hp": 0.5,
+                "persen": 0.2,
+                "cooldown": 25
+            }
+        },
+        "sprite": {
+            "file": "assets/frogger_idle.png",
+            "frame_size": [384, 128],
+            "scale": 1.6,
+            "anchor": [192, 98],
+            "side_faces": "right",
+            "animations": {
+                "idle": {
+                    "side": {"file": "assets/frogger_idle.png", "frame_size": [128, 128], "anchor": [64, 98], "row": 0, "count": 5, "fps": 6}
+                },
+                "move": {
+                    "side": {"file": "assets/frogger_move.png", "row": 0, "count": 8, "fps": 10}
+                },
+                "hurt": {
+                    "side": {"file": "assets/frogger_hurt.png", "row": 0, "count": 4, "fps": 10}
+                },
+                "tongue": {
+                    "side": {"file": "assets/frogger_tongue.png", "row": 0, "count": 8, "fps": 8}
+                },
+                "spit": {
+                    "side": {"file": "assets/frogger_spit.png", "row": 0, "count": 11, "fps": 10}
+                },
+                "heal": {
+                    "side": {"file": "assets/frogger_heal.png", "row": 0, "count": 17, "fps": 10}
+                }
+            }
+        }
+    }
+}

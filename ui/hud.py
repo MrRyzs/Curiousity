@@ -157,3 +157,22 @@ class HUD:
             self.pause_button.center,
             tengah=True,
         )
+
+    def gambar_boss(self, layar, boss):
+        lebar = layar.get_width()
+
+        self.teks(
+            layar,
+            f"{boss.nama} Lv. {boss.tingkat + 1}",
+            (lebar//2, 102),
+            tengah=True
+        )
+
+        self.bar(
+            layar,
+            pygame.Rect(lebar//2 - 220, 114, 440, 18),
+            boss.hp,
+            boss.max_hp,
+            tema.DANGER,
+            f"{boss.hp} / {boss.max_hp}"
+        )

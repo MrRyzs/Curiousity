@@ -48,7 +48,8 @@ class PilihKarakter(Menu):
                 sprite["frame_size"],
                 idle["row"],
                 idle["count"],
-                skala=3
+                skala=sprite.get("preview_scale", 3),
+                col=idle.get("col", 0)
             )
 
         now = pygame.time.get_ticks()

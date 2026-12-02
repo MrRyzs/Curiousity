@@ -8,8 +8,11 @@ from karakter.karakter import Karakter
 from enemies.enemy import Musuh
 from senjata.pistol import Pistol
 from senjata.boomerang import Boomerang
+from senjata.sabit import Sabit
+from skill.summon_skeleton import SummonSkeleton
 from systems.assets import read_json
 from systems.spawn import Spawn
+from systems.spawn_boss import SpawnBoss
 
 class Game:
     def __init__(self):
@@ -29,9 +32,12 @@ class Game:
         # Main Data
         self.data_char = read_json("data/characters.json")
         self.data_musuh= read_json("data/enemies.json")
+        self.data_summon = read_json("data/summons.json")
+        self.data_boss = read_json("data/bosses.json")
 
         self.select_char = "test"
         self.select_musuh = "slime"
+        self.select_boss = "frogger"
         self.aim_mode = "auto"
         self.game_mode = "stage"
 
@@ -79,6 +85,14 @@ class Game:
             total=None,
         )
 
+        # Boss muncul berdasarkan waktu main (jeda_muncul di data/bosses.json)
+        self.spawn_boss = SpawnBoss(
+            self.data_boss[self.select_boss],
+            self.game_mode,
+        )
+        self.list_boss = []
+        self.pesan_boss = 0
+
         self.player = Karakter(data, (self.lebar/2, self.tinggi/2))
         self.list_musuh = []
 
@@ -98,11 +112,38 @@ class Game:
                 range=data_weap["range"],
                 speed=data_weap["rof"]
             )
+        elif data_weap["tipe"] == "sabit":
+            self.weap = Sabit(
+                damage=self.player.atk,
+                dur=self.player.aspd,
+                range=data_weap["range"],
+                sudut=data_weap.get("sudut", 140),
+                delay_hit=data_weap.get("delay_hit", 0.35),
+                sfx_swing=data.get("sfx", {}).get("swing"),
+                sfx_hit=data.get("sfx", {}).get("hit_musuh"),
+            )
         else:
             raise ValueError(
                 f"Tipe Senjata belum ditambahkan: "
                 f"{data_weap['tipe']}"
             )
+
+        # Skill karakter (opsional)
+        self.skill = None
+        data_skill = data.get("skill")
+
+        if data_skill:
+            if data_skill["tipe"] == "summon_skeleton":
+                self.skill = SummonSkeleton(
+                    data_skill,
+                    self.data_summon[data_skill["summon"]],
+                    sfx_summon=data.get("sfx", {}).get("summon"),
+                )
+            else:
+                raise ValueError(
+                    f"Tipe Skill belum ditambahkan: "
+                    f"{data_skill['tipe']}"
+                )
 
         self.cam = self.player.pos - pygame.Vector2(self.lebar/2, self.tinggi/2)
 
@@ -281,19 +322,60 @@ class Game:
 
         self.list_musuh.extend(new_musuh)
 
+        boss_baru = self.spawn_boss.update(
+            timer,
+            self.player,
+            self.list_boss,
+            (self.lebar,self.tinggi),
+        )
+
+        if boss_baru is not None:
+            self.list_boss.append(boss_baru)
+            self.pesan_boss = 3
+
         for musuh in self.list_musuh:
-            musuh.update(timer,self.player)
-            musuh.serang(timer,self.player)
+            # Musuh mengejar pemain, atau pasukan skill yang lebih dekat
+            target = self.player
+
+            if self.skill:
+                target = self.skill.pilih_target(musuh, self.player)
+
+            musuh.update(timer,target)
+            musuh.serang(timer,target)
 
         ttl_hp_lama = sum(
             musuh.hp > 0
             for musuh in self.list_musuh
         )
 
-        serang = self.weap.update(timer, self.player, self.list_musuh, self.aim_mode)
+        # Boss mengejar pemain atau skeleton terdekat; skill-nya bisa mengenai semuanya
+        daftar_target = [self.player]
+
+        if self.skill:
+            daftar_target = self.skill.daftar_target(self.player)
+
+        for boss in self.list_boss:
+            target = self.player
+
+            if self.skill:
+                target = self.skill.pilih_target(boss, self.player)
+
+            boss.daftar_target = daftar_target
+            boss.update(timer, target)
+            boss.serang(timer, target)
+
+        # Senjata dan skill menyerang musuh biasa maupun boss
+        sasaran = self.list_musuh + self.list_boss
+
+        serang = self.weap.update(timer, self.player, sasaran, self.aim_mode)
 
         if serang:
             self.player.serang()
+
+        # Skill dijalankan sebelum hitung kill agar kill dari pasukan ikut terhitung
+        if self.skill:
+            if self.skill.update(timer, self.player, sasaran):
+                self.player.serang("skill")
 
         ttl_hp_baru = sum(
             musuh.hp > 0
@@ -307,14 +389,26 @@ class Game:
         if self.game_mode == "stage":
             self.kill_stage += jml_kill
 
-            while self.kill_stage >= self.target_kill:
-                if self.stage >= self.max_stage:
-                    self.victory.index = 0
-                    self.condition = "victory"
-                    break
+        # Boss dihitung kalah setelah animasi matinya selesai.
+        # Stage selesai saat boss kalah, Endless lanjut dengan boss yang lebih kuat.
+        for boss in self.list_boss:
+            if not boss.selesai:
+                continue
 
-                self.kill_stage -= self.target_kill
-                self.stage += 1
+            self.skor += boss.skor
+            self.spawn_boss.catat_kalah()
+
+            if self.game_mode == "stage":
+                self.victory.index = 0
+                self.condition = "victory"
+
+        self.list_boss = [
+            boss
+            for boss in self.list_boss
+            if not boss.selesai
+        ]
+
+        self.pesan_boss = max(0, self.pesan_boss - timer)
 
         # Hapus musuh yang sudah ded
         self.list_musuh = [
@@ -366,6 +460,10 @@ class Game:
         self.layar.fill(tema.LATAR) 
 
         for musuh in self.list_musuh: musuh.gambar(self.layar, self.cam)
+        for boss in self.list_boss: boss.gambar(self.layar, self.cam)
+        if self.skill:
+            self.skill.gambar(self.layar, self.cam)
+
         self.player.gambar(self.layar, self.cam)
         self.weap.gambar(self.layar, self.cam)
 
@@ -382,23 +480,50 @@ class Game:
             stage,
         )
 
-        if self.game_mode == "stage":
-            txt = self.font_info.render(
-                f"Target Stage: {self.kill_stage}/{self.target_kill}",
-                True,
-                tema.TEKS_REDUP
-            )
-
-            self.layar.blit(txt,(20, 145))
+        if self.list_boss:
+            self.hud.gambar_boss(self.layar, self.list_boss[0])
 
         spawn_txt = self.font_info.render(
-            f"Musuh saat ini : {len(self.list_musuh)} | "
-            f"Kill Stage {self.stage}: {self.kill_stage}/{self.target_kill}",
+            f"Musuh saat ini : {len(self.list_musuh)}",
             True,
             tema.TEKS_REDUP
         )
 
         self.layar.blit(spawn_txt, (20,115))
+
+        # Hitung mundur boss; Stage hanya punya satu boss
+        if not self.list_boss and not (
+            self.game_mode == "stage" and self.spawn_boss.sudah_muncul
+        ):
+            sisa = int(self.spawn_boss.timer) + 1
+            label = "Boss muncul" if self.game_mode == "stage" else "Boss berikutnya"
+
+            boss_txt = self.font_info.render(
+                f"{label} : {sisa // 60:02d}:{sisa % 60:02d}",
+                True,
+                tema.TEKS_REDUP
+            )
+
+            self.layar.blit(boss_txt, (20,145))
+
+        if self.game_mode == "endless":
+            kalah_txt = self.font_info.render(
+                f"Boss dikalahkan : {self.spawn_boss.dikalahkan}",
+                True,
+                tema.TEKS_REDUP
+            )
+
+            self.layar.blit(kalah_txt, (20,175))
+
+        if self.pesan_boss > 0 and self.list_boss:
+            boss = self.list_boss[0]
+            pesan = self.font_info.render(
+                f"BOSS {boss.nama.upper()} MUNCUL!",
+                True,
+                tema.DANGER
+            )
+
+            self.layar.blit(pesan, pesan.get_rect(center=(self.lebar//2, 170)))
 
         if self.player.hp <= 0:
             lose_txt = self.font_info.render(

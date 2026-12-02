@@ -1,0 +1,68 @@
+{
+    "skeleton": {
+        "name": "Skeleton",
+        "max_hp": 120,
+        "rad": 15,
+        "spd": 150,
+        "atk": 25,
+        "aspd": 0.8,
+        "jangkauan": 30,
+        "pandang": 450,
+        "jarak_ikut": 90,
+        "sprite": {
+            "file": "assets/skeleton.png",
+            "frame_size": [
+                300,
+                129
+            ],
+            "scale": 1,
+            "anchor": [
+                151,
+                72
+            ],
+            "side_faces": "right",
+            "animations": {
+                "idle": {
+                    "side": {
+                        "row": 0,
+                        "col": 0,
+                        "count": 6,
+                        "fps": 8
+                    }
+                },
+                "walk": {
+                    "side": {
+                        "row": 1,
+                        "col": 2,
+                        "count": 8,
+                        "fps": 12
+                    }
+                },
+                "attack": {
+                    "side": {
+                        "row": 2,
+                        "col": 9,
+                        "count": 4,
+                        "fps": 12
+                    }
+                },
+                "spawn": {
+                    "side": {
+                        "row": 6,
+                        "col": 3,
+                        "count": 4,
+                        "fps": 8
+                    }
+                },
+                "death": {
+                    "side": {
+                        "row": 8,
+                        "col": 3,
+                        "count": 3,
+                        "fps": 8
+                    }
+                }
+            }
+        }
+    }
+}

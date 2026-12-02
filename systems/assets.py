@@ -4,25 +4,42 @@ from pathlib import Path
 
 MAIN_FOLDER = Path(__file__).resolve().parent.parent
 
+# Cache spritesheet supaya file PNG besar tidak dibaca ulang setiap animasi/objek dibuat
+_cache_sheet = {}
+
 def read_json(nmfile):
     with open(MAIN_FOLDER / nmfile,"r",encoding = "utf-8") as file:
         return json.load(file)
 
-def load_frame(nmfile, szframe, row, jum, skala=2):
-    sprite = pygame.image.load(str(MAIN_FOLDER / nmfile)).convert_alpha()
+def load_sheet(nmfile):
+    if nmfile not in _cache_sheet:
+        _cache_sheet[nmfile] = pygame.image.load(str(MAIN_FOLDER / nmfile)).convert_alpha()
+
+    return _cache_sheet[nmfile]
+
+def load_frame(nmfile, szframe, row, jum, skala=2, col=0):
+    # row dan col menunjukkan frame pertama. Jika count melewati kolom terakhir,
+    # pembacaan lanjut ke baris berikutnya (untuk sheet yang frame-nya berurutan)
+    sprite = load_sheet(nmfile)
     lbframe, tgframe = szframe
+    jml_kolom = max(1, sprite.get_width() // lbframe)
+    mulai = row * jml_kolom + col
     list_frame = []
 
-    for col in range(jum):
+    for i in range(jum):
+        baris, kolom = divmod(mulai + i, jml_kolom)
         area = pygame.Rect(
-            col * lbframe,
-            row * tgframe,
+            kolom * lbframe,
+            baris * tgframe,
             lbframe,
             tgframe
         )
 
         frame = sprite.subsurface(area).copy()
-        frame = pygame.transform.scale(frame, (lbframe * skala, tgframe * skala))
+        frame = pygame.transform.scale(
+            frame,
+            (round(lbframe * skala), round(tgframe * skala))
+        )
         list_frame.append(frame)
 
     return list_frame
@@ -33,16 +50,41 @@ def load_animasi(datasprite):
         list_animasi[nmanimasi] = {}
 
         for nm_arah, settings in list_arah.items():
+            # Animasi boleh punya file, ukuran frame, dan anchor sendiri (opsional),
+            # untuk boss yang spritesheet-nya dipisah per animasi dengan lebar frame berbeda
             list_frame = load_frame(
-                datasprite["file"],
-                tuple(datasprite["frame_size"]),
+                settings.get("file", datasprite["file"]),
+                tuple(settings.get("frame_size", datasprite["frame_size"])),
                 settings["row"],
                 settings["count"],
-                datasprite.get("scale", 2)
+                datasprite.get("scale", 2),
+                settings.get("col", 0)
             )
             list_animasi[nmanimasi][nm_arah] = {
                 "frames": list_frame,
-                "fps": settings["fps"]
+                "fps": settings["fps"],
+                "anchor": settings.get("anchor")
             }
 
     return list_animasi
+
+def area_frame(gambar, datasprite, posisi_layar, flip=False):
+    # Tanpa "anchor" frame dipusatkan di posisi objek (perilaku lama).
+    # Dengan "anchor": [x, y] (piksel di frame asli) titik itu yang ditempel ke posisi objek,
+    # berguna untuk sheet dengan karakter tidak di tengah frame.
+    area = gambar.get_rect()
+    anchor = datasprite.get("anchor")
+
+    if anchor is None:
+        area.center = (round(posisi_layar.x), round(posisi_layar.y))
+        return area
+
+    skala = datasprite.get("scale", 2)
+    ax = anchor[0] * skala
+    ay = anchor[1] * skala
+
+    if flip:
+        ax = area.width - ax
+
+    area.topleft = (round(posisi_layar.x - ax), round(posisi_layar.y - ay))
+    return area
