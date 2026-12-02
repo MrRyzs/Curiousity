@@ -11,6 +11,9 @@ class HUD:
 
         self.ikon = None
 
+        # Fungsi posisi mouse; Game menggantinya agar sesuai skala jendela
+        self.pos_mouse = pygame.mouse.get_pos
+
     def set_char(self, player):
         frame = player.animasi["idle"]["side"]["frames"][0]
 
@@ -145,7 +148,7 @@ class HUD:
         ) 
 
         # Pause
-        pause = self.pause_button.collidepoint(pygame.mouse.get_pos())
+        pause = self.pause_button.collidepoint(self.pos_mouse())
         color = tema.PANEL_SOROT if pause else tema.LATAR
 
         pygame.draw.rect(layar, color, self.pause_button)

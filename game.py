@@ -3,6 +3,7 @@ import pygame
 from ui import tema
 from ui.menu import Menu
 from ui.hud import HUD
+from ui.layar import Layar
 from ui.select_char import PilihKarakter
 from karakter.karakter import Karakter
 from enemies.enemy import Musuh
@@ -21,9 +22,9 @@ class Game:
         self.lebar = 1200
         self.tinggi = 675
 
-        self.layar = pygame.display.set_mode((self.lebar, self.tinggi))
-
-        pygame.display.set_caption("Curiousity")
+        # Jendela bisa di-maximize; semua objek tetap digambar di kanvas ukuran tetap
+        self.tampilan = Layar(self.lebar, self.tinggi, "Curiousity")
+        self.layar = self.tampilan.kanvas
 
         self.time = pygame.time.Clock()
         self.font_info = pygame.font.Font(None, 28)
@@ -42,6 +43,7 @@ class Game:
         self.game_mode = "stage"
 
         self.hud = HUD(self.lebar)
+        self.hud.pos_mouse = self.tampilan.pos_mouse
 
         self.start_game()
         self.menu = Menu(
@@ -293,7 +295,9 @@ class Game:
                 if(
                     self.condition == "playing"
                     and event.button == 1
-                    and self.hud.pause_button.collidepoint(event.pos)
+                    and self.hud.pause_button.collidepoint(
+                        self.tampilan.pos_mouse(event.pos)
+                    )
                 ):
                     self.menu_pause.index = 0
                     self.condition = "pause"
@@ -422,38 +426,38 @@ class Game:
     def gambar(self):
         if self.condition == "main_menu":
             self.menu.gambar(self.layar)
-            pygame.display.flip()
+            self.tampilan.tampil()
             return
 
         if self.condition == "select_char":
             self.menu_char.gambar(self.layar)
-            pygame.display.flip()
+            self.tampilan.tampil()
             return
 
         if self.condition == "select_mode":
             self.menu_mode.gambar(self.layar)
-            pygame.display.flip()
+            self.tampilan.tampil()
             return
 
         if self.condition == "settings":
             self.settings.title = (f"Settings - Aim : {self.aim_mode.upper()}")
             self.settings.gambar(self.layar)
-            pygame.display.flip()
+            self.tampilan.tampil()
             return
 
         if self.condition == "gameover":
             self.menu_gameover.gambar(self.layar)
-            pygame.display.flip()
+            self.tampilan.tampil()
             return
 
         if self.condition == "pause":
             self.menu_pause.gambar(self.layar)
-            pygame.display.flip()
+            self.tampilan.tampil()
             return
 
         if self.condition == "victory":
             self.victory.gambar(self.layar)
-            pygame.display.flip()
+            self.tampilan.tampil()
             return
 
         # Gameplay 
@@ -539,7 +543,7 @@ class Game:
 
             self.layar.blit(lose_txt,area)
 
-        pygame.display.flip()
+        self.tampilan.tampil()
 
     def running(self):
         try:
