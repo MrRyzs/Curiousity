@@ -1,13 +1,14 @@
 {
     "slime": {
         "name": "Slime",
+        "xp": 5,
         "max_hp": 100,
         "rad": 14,
         "spd": 100,
         "atk": 20,
         "aspd": 1.0,
         "sprite": {
-            "file": "assets/slime.png",
+            "file": "assets/musuh/slime.png",
             "frame_size": [32, 32],
             "scale": 2,
             "side_faces": "right",
@@ -23,13 +24,14 @@
     },
     "orc": {
         "name": "Orc",
+        "xp": 15,
         "max_hp": 600,
         "rad": 14,
         "spd": 100,
         "atk": 20,
         "aspd": 1.0,
         "sprite": {
-            "file": "assets/slime.png",
+            "file": "assets/musuh/slime.png",
             "frame_size": [32, 32],
             "scale": 2,
             "side_faces": "right",

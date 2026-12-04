@@ -10,7 +10,7 @@
         "pandang": 450,
         "jarak_ikut": 90,
         "sprite": {
-            "file": "assets/skeleton.png",
+            "file": "assets/summon/skeleton.png",
             "frame_size": [
                 300,
                 129

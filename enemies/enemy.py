@@ -14,6 +14,7 @@ class Musuh:
         self.rad = data["rad"]
         self.atk = data["atk"]
         self.aspd = data["aspd"]
+        self.xp = data.get("xp", 5)
         self.timer_atk = 0
 
         self.hadap_kanan = True

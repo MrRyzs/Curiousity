@@ -19,6 +19,10 @@ class Karakter:
         self.atk = data["atk"]
         self.aspd = data["aspd"]
 
+        # Pemulihan HP per detik (dari upgrade). Sisa pecahan disimpan agar HP tetap bulat
+        self.regen = 0
+        self._sisa_regen = 0.0
+
         # Setting arah movement
         self.hadap_ke = pygame.Vector2(1,0)
         self.hadap_kanan = True
@@ -129,3 +133,18 @@ class Karakter:
 
     def sedang(self, nama):
         return self.nm_animasi == nama
+
+    def pulihkan(self, jumlah):
+        if self.hp > 0:
+            self.hp = min(self.max_hp, self.hp + int(jumlah))
+
+    def update_regen(self, timer):
+        if self.regen <= 0 or self.hp <= 0:
+            return
+
+        self._sisa_regen += self.regen * timer
+        utuh = int(self._sisa_regen)
+
+        if utuh > 0:
+            self._sisa_regen -= utuh
+            self.pulihkan(utuh)

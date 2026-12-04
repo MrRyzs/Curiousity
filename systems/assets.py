@@ -88,3 +88,22 @@ def area_frame(gambar, datasprite, posisi_layar, flip=False):
 
     area.topleft = (round(posisi_layar.x - ax), round(posisi_layar.y - ay))
     return area
+
+
+# Cache gambar opsional (UI). Berbeda dengan load_sheet, tidak error jika file hilang.
+_cache_opsional = {}
+
+def muat_gambar(nmfile):
+    # Mengembalikan Surface, atau None jika nmfile kosong / file tidak ada / rusak.
+    if not nmfile:
+        return None
+
+    if nmfile not in _cache_opsional:
+        try:
+            _cache_opsional[nmfile] = pygame.image.load(
+                str(MAIN_FOLDER / nmfile)
+            ).convert_alpha()
+        except (pygame.error, FileNotFoundError):
+            _cache_opsional[nmfile] = None
+
+    return _cache_opsional[nmfile]

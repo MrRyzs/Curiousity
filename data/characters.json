@@ -17,7 +17,7 @@
             "rof": 450
         },
         "sprite": {
-            "file": "assets/riela.png",
+            "file": "assets/karakter/riela.png",
             "frame_size": [
                 48,
                 64
@@ -67,7 +67,7 @@
             "rof": 450
         },
         "sprite": {
-            "file": "assets/test.png",
+            "file": "assets/karakter/test.png",
             "frame_size": [
                 48,
                 48
@@ -131,7 +131,7 @@
             "offset_y": 18
         },
         "sprite": {
-            "file": "assets/jack.png",
+            "file": "assets/karakter/jack.png",
             "frame_size": [
                 300,
                 204

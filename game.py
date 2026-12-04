@@ -4,6 +4,7 @@ from ui import tema
 from ui.menu import Menu
 from ui.hud import HUD
 from ui.layar import Layar
+from ui.levelup import LayarLevelUp
 from ui.select_char import PilihKarakter
 from karakter.karakter import Karakter
 from enemies.enemy import Musuh
@@ -11,6 +12,7 @@ from senjata.pistol import Pistol
 from senjata.boomerang import Boomerang
 from senjata.sabit import Sabit
 from skill.summon_skeleton import SummonSkeleton
+from systems import upgrade
 from systems.assets import read_json
 from systems.spawn import Spawn
 from systems.spawn_boss import SpawnBoss
@@ -35,6 +37,7 @@ class Game:
         self.data_musuh= read_json("data/enemies.json")
         self.data_summon = read_json("data/summons.json")
         self.data_boss = read_json("data/bosses.json")
+        self.data_upgrade = read_json("data/upgrades.json")
 
         self.select_char = "test"
         self.select_musuh = "slime"
@@ -44,6 +47,14 @@ class Game:
 
         self.hud = HUD(self.lebar)
         self.hud.pos_mouse = self.tampilan.pos_mouse
+
+        # Layar pilih upgrade saat naik level (gambar kartu diatur di data/upgrades.json)
+        self.levelup = LayarLevelUp(
+            self.data_upgrade["pengaturan"],
+            self.data_upgrade["upgrade"],
+            self.lebar,
+            self.tinggi,
+        )
 
         self.start_game()
         self.menu = Menu(
@@ -151,8 +162,12 @@ class Game:
 
         self.hud.set_char(self.player)
         self.xp = 0
-        self.xp_limit = 20
+        self.xp_limit = self.data_upgrade["pengaturan"].get("xp_awal", 20)
         self.level = 1
+
+        # Upgrade yang sudah diambil pada run ini: {id_upgrade: level}
+        self.level_upgrade = {}
+        self.antrian_levelup = 0
 
         self.skor = 0
         self.timer = 0
@@ -166,6 +181,12 @@ class Game:
         for event in pygame.event.get():
             if event.type == pygame.QUIT:
                 self.run = False
+
+            elif self.condition == "levelup":
+                pilihan = self.levelup.input(event, self.tampilan.pos_mouse)
+
+                if pilihan is not None:
+                    self.pilih_upgrade(pilihan)
 
             elif event.type == pygame.KEYDOWN:
                 if self.condition == "main_menu":
@@ -303,6 +324,10 @@ class Game:
                     self.condition = "pause"
 
     def update(self, timer):
+        if self.condition == "levelup":
+            self.levelup.update(timer)
+            return
+
         if self.condition != "playing":
             return
 
@@ -316,6 +341,7 @@ class Game:
         button = pygame.key.get_pressed()
 
         self.player.update(timer,button)
+        self.player.update_regen(timer)
 
         new_musuh = self.spawn.update(
             timer,
@@ -400,6 +426,7 @@ class Game:
                 continue
 
             self.skor += boss.skor
+            self.tambah_xp(boss.xp)
             self.spawn_boss.catat_kalah()
 
             if self.game_mode == "stage":
@@ -414,6 +441,13 @@ class Game:
 
         self.pesan_boss = max(0, self.pesan_boss - timer)
 
+        # XP dari musuh yang mati frame ini (langsung dihapus di bawah, jadi tiap musuh terhitung sekali)
+        self.tambah_xp(sum(
+            musuh.xp
+            for musuh in self.list_musuh
+            if musuh.hp <= 0
+        ))
+
         # Hapus musuh yang sudah ded
         self.list_musuh = [
             musuh
@@ -422,6 +456,65 @@ class Game:
         ]
 
         self.cam = self.player.pos - pygame.Vector2(self.lebar/2, self.tinggi/2)
+
+        self.cek_levelup()
+
+    def tambah_xp(self, jumlah):
+        if jumlah <= 0:
+            return
+
+        cfg = self.data_upgrade["pengaturan"]
+        self.xp += jumlah
+
+        # Satu kill besar bisa melewati lebih dari satu level
+        while self.xp >= self.xp_limit:
+            self.xp -= self.xp_limit
+            self.level += 1
+            self.antrian_levelup += 1
+            self.xp_limit = (
+                round(self.xp_limit * cfg.get("xp_kali", 1.3))
+                + cfg.get("xp_tambah", 10)
+            )
+
+    def cek_levelup(self):
+        # Buka layar upgrade jika ada level yang belum dipilih upgrade-nya
+        if (
+            self.antrian_levelup <= 0
+            or self.condition != "playing"
+            or self.player.hp <= 0
+        ):
+            return
+
+        cfg = self.data_upgrade["pengaturan"]
+        pilihan = upgrade.pilih_kartu(
+            self.data_upgrade["upgrade"],
+            self.level_upgrade,
+            cfg.get("jumlah_kartu", 3),
+        )
+
+        if not pilihan:
+            # Semua upgrade sudah maksimal: ganti dengan sedikit pemulihan HP
+            self.antrian_levelup = 0
+            self.player.pulihkan(self.player.max_hp // 4)
+            return
+
+        # Level yang sedang dipilihkan upgrade-nya (bisa lebih rendah dari self.level jika antre)
+        self.levelup.buka(
+            pilihan,
+            self.level - self.antrian_levelup + 1,
+            self.level_upgrade,
+        )
+        self.condition = "levelup"
+
+    def pilih_upgrade(self, id_upgrade):
+        data = self.data_upgrade["upgrade"][id_upgrade]
+
+        upgrade.terapkan(data["efek"], self.player, self.weap)
+        self.level_upgrade[id_upgrade] = self.level_upgrade.get(id_upgrade, 0) + 1
+        self.antrian_levelup = max(0, self.antrian_levelup - 1)
+
+        self.condition = "playing"
+        self.cek_levelup()
 
     def gambar(self):
         if self.condition == "main_menu":
@@ -460,8 +553,16 @@ class Game:
             self.tampilan.tampil()
             return
 
-        # Gameplay 
-        self.layar.fill(tema.LATAR) 
+        # Gameplay (juga menjadi latar layar level up)
+        self.gambar_dunia()
+
+        if self.condition == "levelup":
+            self.levelup.gambar(self.layar)
+
+        self.tampilan.tampil()
+
+    def gambar_dunia(self):
+        self.layar.fill(tema.LATAR)
 
         for musuh in self.list_musuh: musuh.gambar(self.layar, self.cam)
         for boss in self.list_boss: boss.gambar(self.layar, self.cam)
@@ -542,8 +643,6 @@ class Game:
             ))
 
             self.layar.blit(lose_txt,area)
-
-        self.tampilan.tampil()
 
     def running(self):
         try:

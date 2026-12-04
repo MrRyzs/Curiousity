@@ -14,6 +14,7 @@
             "spd_maks": 1.6
         },
         "skor": 25,
+        "xp": 100,
         "jeda_hurt": 1.5,
         "durasi_mati": 1.0,
         "skill": {
@@ -42,29 +43,29 @@
             }
         },
         "sprite": {
-            "file": "assets/frogger_idle.png",
+            "file": "assets/boss/frogger/idle.png",
             "frame_size": [384, 128],
             "scale": 1.6,
             "anchor": [192, 98],
             "side_faces": "right",
             "animations": {
                 "idle": {
-                    "side": {"file": "assets/frogger_idle.png", "frame_size": [128, 128], "anchor": [64, 98], "row": 0, "count": 5, "fps": 6}
+                    "side": {"file": "assets/boss/frogger/idle.png", "frame_size": [128, 128], "anchor": [64, 98], "row": 0, "count": 5, "fps": 6}
                 },
                 "move": {
-                    "side": {"file": "assets/frogger_move.png", "row": 0, "count": 8, "fps": 10}
+                    "side": {"file": "assets/boss/frogger/move.png", "row": 0, "count": 8, "fps": 10}
                 },
                 "hurt": {
-                    "side": {"file": "assets/frogger_hurt.png", "row": 0, "count": 4, "fps": 10}
+                    "side": {"file": "assets/boss/frogger/hurt.png", "row": 0, "count": 4, "fps": 10}
                 },
                 "tongue": {
-                    "side": {"file": "assets/frogger_tongue.png", "row": 0, "count": 8, "fps": 8}
+                    "side": {"file": "assets/boss/frogger/tongue.png", "row": 0, "count": 8, "fps": 8}
                 },
                 "spit": {
-                    "side": {"file": "assets/frogger_spit.png", "row": 0, "count": 11, "fps": 10}
+                    "side": {"file": "assets/boss/frogger/spit.png", "row": 0, "count": 11, "fps": 10}
                 },
                 "heal": {
-                    "side": {"file": "assets/frogger_heal.png", "row": 0, "count": 17, "fps": 10}
+                    "side": {"file": "assets/boss/frogger/heal.png", "row": 0, "count": 17, "fps": 10}
                 }
             }
         }

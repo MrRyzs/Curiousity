@@ -17,7 +17,7 @@ class Boomerang:
         self.hit = set()
 
         self.animation = load_frame(
-            "assets/boomerang.png",
+            "assets/senjata/boomerang.png",
             (32,32),
             row=0,
             jum=8,

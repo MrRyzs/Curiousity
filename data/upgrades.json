@@ -1,0 +1,77 @@
+{
+    "pengaturan": {
+        "xp_awal": 20,
+        "xp_kali": 1.3,
+        "xp_tambah": 10,
+        "jumlah_kartu": 3,
+        "jarak_kartu": 28,
+        "jeda_input": 0.4,
+        "judul_kecil": "LEVEL UP",
+        "judul": "Buat bintangmu lebih terang.",
+        "subjudul": "Pilih satu upgrade. Waktu berhenti selama memilih.",
+        "font": "assets/ui/font/levelup.ttf",
+        "gambar": {
+            "latar": "assets/ui/levelup/latar.png",
+            "kartu": "assets/ui/levelup/kartu.png",
+            "kartu_terpilih": "assets/ui/levelup/kartu_terpilih.png",
+            "bingkai_terpilih": "assets/ui/levelup/bingkai_terpilih.png",
+            "plat_ikon": "assets/ui/levelup/plat_ikon.png"
+        }
+    },
+    "upgrade": {
+        "heart": {
+            "nama": "Heart Container",
+            "kategori": "HEART",
+            "deskripsi": "+25 HP maksimum dan pulihkan 40 HP.",
+            "ikon": "assets/ui/ikon_upgrade/heart.png",
+            "warna": [244, 126, 170],
+            "max_level": 6,
+            "efek": {"max_hp": 25, "pulihkan": 40}
+        },
+        "tempo": {
+            "nama": "Quick Tempo",
+            "kategori": "TEMPO",
+            "deskripsi": "Serangan utama 14% lebih cepat.",
+            "ikon": "assets/ui/ikon_upgrade/tempo.png",
+            "warna": [255, 206, 110],
+            "max_level": 6,
+            "efek": {"kecepatan_serang": 0.14}
+        },
+        "power": {
+            "nama": "Starlight Power",
+            "kategori": "POWER",
+            "deskripsi": "+22% damage semua senjata.",
+            "ikon": "assets/ui/ikon_upgrade/power.png",
+            "warna": [246, 110, 176],
+            "max_level": 8,
+            "efek": {"damage": 0.22}
+        },
+        "langkah": {
+            "nama": "Swift Steps",
+            "kategori": "SPEED",
+            "deskripsi": "Kecepatan gerak +8%.",
+            "ikon": "assets/ui/ikon_upgrade/langkah.png",
+            "warna": [110, 222, 200],
+            "max_level": 5,
+            "efek": {"kecepatan_gerak": 0.08}
+        },
+        "jangkauan": {
+            "nama": "Long Horizon",
+            "kategori": "RANGE",
+            "deskripsi": "Jangkauan senjata +12%.",
+            "ikon": "assets/ui/ikon_upgrade/jangkauan.png",
+            "warna": [122, 180, 255],
+            "max_level": 5,
+            "efek": {"jangkauan": 0.12}
+        },
+        "regen": {
+            "nama": "Warm Light",
+            "kategori": "REGEN",
+            "deskripsi": "Pulihkan 1 HP setiap detik.",
+            "ikon": "assets/ui/ikon_upgrade/regen.png",
+            "warna": [130, 226, 140],
+            "max_level": 5,
+            "efek": {"regen": 1}
+        }
+    }
+}
