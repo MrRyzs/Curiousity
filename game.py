@@ -11,6 +11,7 @@ from enemies.enemy import Musuh
 from senjata.pistol import Pistol
 from senjata.boomerang import Boomerang
 from senjata.sabit import Sabit
+from senjata.pedang import Pedang
 from skill.summon_skeleton import SummonSkeleton
 from systems import upgrade
 from systems.assets import read_json
@@ -134,6 +135,13 @@ class Game:
                 delay_hit=data_weap.get("delay_hit", 0.35),
                 sfx_swing=data.get("sfx", {}).get("swing"),
                 sfx_hit=data.get("sfx", {}).get("hit_musuh"),
+            )
+        elif data_weap["tipe"] == "pedang":
+            self.weap = Pedang(
+                damage=self.player.atk,
+                dur=self.player.aspd,
+                range=data_weap["range"],
+                speed=data_weap["rof"]
             )
         else:
             raise ValueError(

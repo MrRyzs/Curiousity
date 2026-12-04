@@ -48,7 +48,7 @@ class PilihKarakter(Menu):
                 sprite["frame_size"],
                 idle["row"],
                 idle["count"],
-                skala=sprite.get("preview_scale", 3),
+                skala=sprite.get("preview_scale"),
                 col=idle.get("col", 0)
             )
 

@@ -22,7 +22,8 @@
                 48,
                 64
             ],
-            "scale": 2,
+            "scale": 3,
+            "preview_scale": 4,
             "side_faces": "right",
             "animations": {
                 "idle": {
@@ -50,11 +51,11 @@
         }
     },
     "test": {
-        "name": "Test",
-        "max_hp": 140,
+        "name": "Zandik",
+        "max_hp": 250,
         "rad": 14,
         "spd": 280,
-        "atk": 25,
+        "atk": 35,
         "aspd": 0.4,
         "color": [
             118,
@@ -62,44 +63,46 @@
             255
         ],
         "senjata": {
-            "tipe": "pistol",
-            "range": 600,
+            "tipe": "pedang",
+            "range": 90,
             "rof": 450
         },
         "sprite": {
-            "file": "assets/karakter/test.png",
+            "file": "assets/zandik.png",
             "frame_size": [
-                48,
-                48
+                170,
+                170
             ],
-            "scale": 2,
+            "scale": 0.8,
+            "preview_scale": 1.2,
             "side_faces": "right",
             "animations": {
                 "idle": {
                     "side": {
-                        "row": 1,
+                        "row": 0,
                         "count": 6,
                         "fps": 6
                     }
                 },
                 "walk": {
                     "side": {
-                        "row": 4,
+                        "row": 1,
                         "count": 6,
                         "fps": 10
                     }
                 },
                 "attack": {
                     "side": {
-                        "row": 7,
-                        "count": 4,
+                        "row": 5,
+                        "count": 6,
                         "fps": 12
                     }
                 }
             }
         }
     },
-    "jack": {
+    
+"jack": {
         "name": "Jack",
         "max_hp": 220,
         "rad": 16,
@@ -141,7 +144,7 @@
                 143,
                 126
             ],
-            "preview_scale": 1.5,
+            "preview_scale": 2,
             "side_faces": "right",
             "animations": {
                 "idle": {
