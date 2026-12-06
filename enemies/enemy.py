@@ -1,6 +1,6 @@
 import pygame
 
-from systems.assets import load_animasi
+from systems.assets import load_animasi, area_frame
 
 class Musuh:
     def __init__(self, data, posisi_awal):
@@ -66,15 +66,14 @@ class Musuh:
         gambar = list_frame[index]
 
         arah_kanan = (self.sprite.get("side_faces", "right") == "right")
-        if self.hadap_kanan != arah_kanan:
+        dibalik = self.hadap_kanan != arah_kanan
+        if dibalik:
             gambar = pygame.transform.flip(gambar, True, False)
 
         posisi_layar = self.pos - cam
 
-        area = gambar.get_rect(center=(
-            round(posisi_layar.x),
-            round(posisi_layar.y)
-        ))
+        # Tanpa "anchor" di data sprite, frame dipusatkan di posisi musuh (seperti slime)
+        area = area_frame(gambar, self.sprite, posisi_layar, dibalik)
 
         if area.colliderect(layar.get_rect()):
             layar.blit(gambar, area)

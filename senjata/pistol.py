@@ -1,7 +1,10 @@
 from senjata.peluru import Peluru
+from systems import audio
 
 class Pistol:
-    def __init__(self, damage, dur, range = 600, speed = 450):
+    def __init__(self, damage, dur, range = 600, speed = 450, sfx_swing=None, sfx_hit=None):
+        self.sfx_swing = sfx_swing
+        self.sfx_hit = sfx_hit
         self.damage = damage
         self.dur = dur
         self.range = range
@@ -25,6 +28,7 @@ class Pistol:
 
                 if peluru.hit(musuh):
                     musuh.terserang(peluru.damage)
+                    audio.play(self.sfx_hit)
                     hit_musuh = True
                     break
 
@@ -70,6 +74,7 @@ class Pistol:
 
         self.list_peluru.append(new_peluru)
         self.timer = self.dur
+        audio.play(self.sfx_swing)
         
         return True
 

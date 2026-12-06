@@ -1,5 +1,6 @@
 import pygame
 
+from systems import audio
 from systems.assets import MAIN_FOLDER, muat_gambar
 
 # Ukuran kartu bawaan (sama dengan assets/ui/levelup/kartu.png).
@@ -172,8 +173,9 @@ class LayarLevelUp:
         if event.type == pygame.MOUSEMOTION:
             index = self._kartu_di(pos_mouse(event.pos))
 
-            if index is not None:
+            if index is not None and index != self.index:
                 self.index = index
+                audio.play(audio.SFX_MENU_PINDAH)
 
             return None
 
@@ -184,9 +186,11 @@ class LayarLevelUp:
         if event.type == pygame.KEYDOWN:
             if event.key in (pygame.K_LEFT, pygame.K_a):
                 self.index = (self.index - 1) % len(self.pilihan)
+                audio.play(audio.SFX_MENU_PINDAH)
 
             elif event.key in (pygame.K_RIGHT, pygame.K_d):
                 self.index = (self.index + 1) % len(self.pilihan)
+                audio.play(audio.SFX_MENU_PINDAH)
 
             elif event.key in (pygame.K_RETURN, pygame.K_KP_ENTER, pygame.K_SPACE):
                 return self.pilihan[self.index]

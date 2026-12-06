@@ -3,8 +3,11 @@ import random
 from enemies.enemy import Musuh
 
 class Spawn:
-    def __init__(self, data_musuh, jeda=1.5,limit_musuh = 6, total = None):
-        self.data_musuh = data_musuh
+    def __init__(self, daftar_musuh, jeda=1.5,limit_musuh = 6, total = None):
+        # daftar_musuh: semua musuh di data/enemies.json. Tiap musuh punya
+        # "muncul_setelah" (detik waktu main) dan "bobot" (peluang relatif dipilih).
+        self.daftar_musuh = daftar_musuh
+        self.waktu = 0
         self.jeda = jeda
         self.limit_musuh = limit_musuh
         self.total = total
@@ -31,7 +34,23 @@ class Spawn:
             return(random.uniform(kiri,kanan), atas - add_pos)
         return(random.uniform(kiri,kanan), bawah + add_pos)
 
+    def pilih_data(self):
+        # Hanya musuh yang sudah waktunya muncul yang ikut diundi
+        kandidat = [
+            data for data in self.daftar_musuh.values()
+            if self.waktu >= data.get("muncul_setelah", 0)
+        ]
+
+        if not kandidat:
+            return None
+
+        return random.choices(
+            kandidat,
+            weights=[data.get("bobot", 1) for data in kandidat],
+        )[0]
+
     def update(self, timer, player, list_musuh, ukuran_layar):
+        self.waktu += timer
         self.timer = max(0, self.timer - timer)
 
         # Kalau ada max total spawn
@@ -54,7 +73,12 @@ class Spawn:
             ukuran_layar
         )
 
-        new_musuh = Musuh(self.data_musuh, pos)
+        data = self.pilih_data()
+
+        if data is None:
+            return []
+
+        new_musuh = Musuh(data, pos)
 
         self.spawning += 1
         self.timer = self.jeda

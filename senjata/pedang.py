@@ -1,10 +1,13 @@
 import math
 import pygame
+from systems import audio
 from systems.assets import load_frame
 
 
 class Pedang:
-    def __init__(self, damage, dur, range=90, speed=450):
+    def __init__(self, damage, dur, range=90, speed=450, sfx_swing=None, sfx_hit=None):
+        self.sfx_swing = sfx_swing
+        self.sfx_hit = sfx_hit
         self.damage = damage
         self.dur = dur
         self.range = range
@@ -15,7 +18,9 @@ class Pedang:
         self.pos = pygame.Vector2()
         self.ayunan = None
         self.lebar = math.radians(100)
-        self.lifesteal = 0.1  
+        self.lifesteal = 0.1
+        # Pecahan hasil lifesteal disimpan di sini; HP pemain hanya bertambah dengan bilangan bulat
+        self._sisa_lifesteal = 0.0
 
         self.animation = load_frame(
             "assets/sword_slash.png",
@@ -54,6 +59,7 @@ class Pedang:
                 self.time_animasi = 0.0
                 self.timer = self.dur
                 mulai = True
+                audio.play(self.sfx_swing)
 
         if self.ayunan is not None:
             self.time_animasi += timer
@@ -185,11 +191,14 @@ class Pedang:
                 damage_aktual = max(0, hp_sebelum - musuh.hp)
 
     # Lifesteal
-                heal = damage_aktual * self.lifesteal
+                self._sisa_lifesteal += damage_aktual * self.lifesteal
+                heal = int(self._sisa_lifesteal)
+                self._sisa_lifesteal -= heal
 
-                player.hp = min(
-                    player.max_hp,
-                    player.hp + heal
-                )
+                if heal > 0:
+                    player.pulihkan(heal)
 
                 ayunan["kena"].add(id(musuh))
+
+                # Satu suara per kena; jeda di audio.play mencegah menumpuk saat banyak musuh
+                audio.play(self.sfx_hit)

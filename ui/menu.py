@@ -1,5 +1,6 @@
 import pygame
 
+from systems import audio
 from ui import tema
 
 class Menu:
@@ -14,6 +15,7 @@ class Menu:
 
     def slide(self, step):
         self.index = (self.index + step) % len(self.select)
+        audio.play(audio.SFX_MENU_PINDAH)
 
     def active_select(self):
         return self.select[self.index]

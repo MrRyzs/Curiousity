@@ -1,5 +1,6 @@
 import pygame
 
+from systems import audio
 from systems.assets import area_frame
 
 class Skeleton:
@@ -127,6 +128,7 @@ class Skeleton:
 
             if jarak <= jarak_serang and self.timer_atk <= 0:
                 target.terserang(self.atk)
+                audio.play(audio.SFX_SKELETON_SERANG)
                 self.timer_atk = self.aspd
                 self.hadap_kanan = target.pos.x >= self.pos.x
                 self.ganti_animasi("attack")

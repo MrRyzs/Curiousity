@@ -6,7 +6,7 @@
         "spd": 85,
         "atk": 30,
         "aspd": 1.2,
-        "jeda_muncul": 300,
+        "jeda_muncul": 180,
         "skala_level": {
             "hp": 0.6,
             "atk": 0.3,

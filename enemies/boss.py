@@ -4,6 +4,7 @@ import pygame
 
 from enemies.enemy import Musuh
 from enemies.semburan import Semburan
+from systems import audio
 from systems.assets import area_frame
 
 class Boss(Musuh):
@@ -92,12 +93,14 @@ class Boss(Musuh):
             self.mulai("hurt")
             self.state = "mati"
             self.fade = 0
+            audio.play(audio.SFX_BOSS_MATI)
             self.list_semburan.clear()
             return
 
         # Animasi hurt hanya menyela saat berjalan, dengan jeda agar tidak terus tertahan
         if self.state == "gerak" and self.cd_hurt <= 0:
             self.mulai("hurt")
+            audio.play(audio.SFX_BOSS_HURT)
             self.cd_hurt = self.jeda_hurt
 
     def update(self, timer, target):
@@ -171,6 +174,7 @@ class Boss(Musuh):
 
         if self.hp < self.max_hp * heal["batas_hp"] and self.cd_heal <= 0:
             self.mulai("heal")
+            audio.play(audio.SFX_BOSS_HEAL)
             self.sisa_heal = 0
             return
 
@@ -180,6 +184,7 @@ class Boss(Musuh):
         if bisa_lidah and (not bisa_spit or random.random() < 0.6):
             self.target_skill = target
             self.mulai("tongue")
+            audio.play(audio.SFX_BOSS_LIDAH)
         elif bisa_spit:
             self.target_skill = target
             self.mulai("spit")
@@ -213,6 +218,7 @@ class Boss(Musuh):
         if not self.sudah_hit and self.time_animasi >= cfg["delay"]:
             self.sudah_hit = True
 
+            audio.play(audio.SFX_BOSS_SEMBURAN)
             asal = self.posisi_mulut()
             tujuan = self.target_skill if self.target_skill else target
             arah = tujuan.pos - asal

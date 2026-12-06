@@ -13,13 +13,14 @@ from senjata.boomerang import Boomerang
 from senjata.sabit import Sabit
 from senjata.pedang import Pedang
 from skill.summon_skeleton import SummonSkeleton
-from systems import upgrade
+from systems import audio, upgrade
 from systems.assets import read_json
 from systems.spawn import Spawn
 from systems.spawn_boss import SpawnBoss
 
 class Game:
     def __init__(self):
+        audio.pra_init()
         pygame.init()
 
         self.lebar = 1200
@@ -57,6 +58,8 @@ class Game:
             self.tinggi,
         )
 
+        audio.muat_semua()
+
         self.start_game()
         self.menu = Menu(
             select=["Start", "Settings", "Quit"]
@@ -93,7 +96,7 @@ class Game:
         ttl_musuh = 20 if self.game_mode == "stage" else None
 
         self.spawn = Spawn(
-            data_musuh=self.data_musuh[self.select_musuh],
+            daftar_musuh=self.data_musuh,
             jeda=1.5,
             limit_musuh=6,
             total=None,
@@ -111,6 +114,7 @@ class Game:
         self.list_musuh = []
 
         data_weap = data["senjata"]
+        sfx = data.get("sfx", {})
 
         if data_weap["tipe"] == "pistol":
             self.weap = Pistol(
@@ -118,13 +122,17 @@ class Game:
                 dur=self.player.aspd,
                 range=data_weap["range"],
                 speed=data_weap["rof"],
+                sfx_swing=sfx.get("swing", audio.SFX_TEMBAK),
+                sfx_hit=sfx.get("hit_musuh", audio.SFX_HIT_PELURU),
             )
         elif data_weap["tipe"] == "boomerang":
             self.weap = Boomerang(
                 damage=self.player.atk,
                 dur=self.player.aspd,
                 range=data_weap["range"],
-                speed=data_weap["rof"]
+                speed=data_weap["rof"],
+                sfx_swing=sfx.get("swing", audio.SFX_LEMPAR_BOOMERANG),
+                sfx_hit=sfx.get("hit_musuh", audio.SFX_HIT_BOOMERANG),
             )
         elif data_weap["tipe"] == "sabit":
             self.weap = Sabit(
@@ -141,7 +149,9 @@ class Game:
                 damage=self.player.atk,
                 dur=self.player.aspd,
                 range=data_weap["range"],
-                speed=data_weap["rof"]
+                speed=data_weap["rof"],
+                sfx_swing=sfx.get("swing", audio.SFX_AYUN_PEDANG),
+                sfx_hit=sfx.get("hit_musuh", audio.SFX_HIT_PEDANG),
             )
         else:
             raise ValueError(
@@ -180,6 +190,10 @@ class Game:
         self.skor = 0
         self.timer = 0
 
+        # Run baru (Start / Try Again / Retry): musik permainan diputar dari awal
+        audio.ulang_bgm("awal")
+        audio.ulang_bgm("puncak")
+
         self.stage = 1
         self.kill_stage = 0
         self.target_kill = 20
@@ -197,6 +211,8 @@ class Game:
                     self.pilih_upgrade(pilihan)
 
             elif event.type == pygame.KEYDOWN:
+                self.bunyi_tombol(event.key)
+
                 if self.condition == "main_menu":
                     if event.key in (pygame.K_UP, pygame.K_w):
                         self.menu.slide(-1)
@@ -328,8 +344,31 @@ class Game:
                         self.tampilan.pos_mouse(event.pos)
                     )
                 ):
+                    audio.play(audio.SFX_MENU_KEMBALI)
                     self.menu_pause.index = 0
                     self.condition = "pause"
+
+    def bunyi_tombol(self, tombol):
+        # Dipanggil sebelum kondisi berubah, jadi self.condition masih layar tempat tombol ditekan
+        if tombol == pygame.K_m:
+            audio.toggle_mute()
+            return
+
+        if self.condition == "playing":
+            if tombol in (pygame.K_ESCAPE, pygame.K_p):
+                audio.play(audio.SFX_MENU_KEMBALI)
+            return
+
+        if self.condition in (
+            "main_menu", "select_char", "select_mode",
+            "settings", "gameover", "pause", "victory",
+        ):
+            if tombol == pygame.K_RETURN:
+                audio.play(audio.SFX_MENU_PILIH)
+            elif tombol == pygame.K_ESCAPE or (
+                tombol == pygame.K_p and self.condition in ("pause", "victory")
+            ):
+                audio.play(audio.SFX_MENU_KEMBALI)
 
     def update(self, timer):
         if self.condition == "levelup":
@@ -342,6 +381,7 @@ class Game:
         if self.player.hp <= 0:
             self.menu_gameover.index = 0
             self.condition = "gameover"
+            audio.play(audio.SFX_GAME_OVER)
             return
 
         self.timer += timer
@@ -370,6 +410,7 @@ class Game:
         if boss_baru is not None:
             self.list_boss.append(boss_baru)
             self.pesan_boss = 3
+            audio.play(audio.SFX_BOSS_MUNCUL)
 
         for musuh in self.list_musuh:
             # Musuh mengejar pemain, atau pasukan skill yang lebih dekat
@@ -424,6 +465,9 @@ class Game:
 
         self.skor += jml_kill
 
+        if jml_kill > 0:
+            audio.play(audio.SFX_MUSUH_MATI)
+
         if self.game_mode == "stage":
             self.kill_stage += jml_kill
 
@@ -440,6 +484,7 @@ class Game:
             if self.game_mode == "stage":
                 self.victory.index = 0
                 self.condition = "victory"
+                audio.play(audio.SFX_STAGE_CLEAR)
 
         self.list_boss = [
             boss
@@ -513,11 +558,13 @@ class Game:
             self.level_upgrade,
         )
         self.condition = "levelup"
+        audio.play(audio.SFX_LEVELUP)
 
     def pilih_upgrade(self, id_upgrade):
         data = self.data_upgrade["upgrade"][id_upgrade]
 
         upgrade.terapkan(data["efek"], self.player, self.weap)
+        audio.play(audio.SFX_UPGRADE_PILIH)
         self.level_upgrade[id_upgrade] = self.level_upgrade.get(id_upgrade, 0) + 1
         self.antrian_levelup = max(0, self.antrian_levelup - 1)
 
@@ -652,6 +699,21 @@ class Game:
 
             self.layar.blit(lose_txt,area)
 
+    def atur_bgm(self, timer):
+        # Pilih musik sesuai situasi: menu -> sebelum_battle, bermain -> awal_battle,
+        # ada boss -> puncak_battle (otomatis kembali ke awal_battle setelah boss hilang)
+        if self.condition in ("main_menu", "select_char", "select_mode", "settings"):
+            audio.bgm("sebelum")
+        elif self.condition in ("playing", "pause", "levelup"):
+            audio.bgm("puncak" if self.list_boss else "awal")
+        else:
+            # Game over / stage clear: musik memudar, diganti jingle
+            audio.bgm(None)
+
+        # Volume musik dikecilkan saat pause atau memilih upgrade
+        audio.redam_bgm(self.condition in ("pause", "levelup"))
+        audio.update_bgm(timer)
+
     def running(self):
         try:
             while self.run:
@@ -663,6 +725,7 @@ class Game:
                     break
 
                 self.update(timer)
+                self.atur_bgm(timer)
                 self.gambar()
 
         finally:

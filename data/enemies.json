@@ -9,15 +9,68 @@
         "aspd": 1.0,
         "sprite": {
             "file": "assets/musuh/slime.png",
-            "frame_size": [32, 32],
+            "frame_size": [
+                32,
+                32
+            ],
             "scale": 2,
             "side_faces": "right",
             "animations": {
                 "idle": {
-                    "side": {"row": 0, "count": 4, "fps": 6}
+                    "side": {
+                        "row": 0,
+                        "count": 4,
+                        "fps": 6
+                    }
                 },
                 "walk": {
-                    "side": {"row": 1, "count": 6, "fps": 8}
+                    "side": {
+                        "row": 1,
+                        "count": 6,
+                        "fps": 8
+                    }
+                }
+            }
+        },
+        "muncul_setelah": 0,
+        "bobot": 5
+    },
+    "demon": {
+        "name": "Demon",
+        "xp": 9,
+        "max_hp": 250,
+        "rad": 15,
+        "spd": 115,
+        "atk": 24,
+        "aspd": 0.9,
+        "muncul_setelah": 30,
+        "bobot": 4,
+        "sprite": {
+            "file": "assets/musuh/demon.png",
+            "frame_size": [
+                100,
+                100
+            ],
+            "scale": 2.5,
+            "anchor": [
+                52,
+                49
+            ],
+            "side_faces": "right",
+            "animations": {
+                "idle": {
+                    "side": {
+                        "row": 0,
+                        "count": 6,
+                        "fps": 6
+                    }
+                },
+                "walk": {
+                    "side": {
+                        "row": 1,
+                        "count": 8,
+                        "fps": 10
+                    }
                 }
             }
         }
@@ -26,21 +79,38 @@
         "name": "Orc",
         "xp": 15,
         "max_hp": 600,
-        "rad": 14,
-        "spd": 100,
-        "atk": 20,
-        "aspd": 1.0,
+        "rad": 18,
+        "spd": 105,
+        "atk": 28,
+        "aspd": 0.8,
+        "muncul_setelah": 120,
+        "bobot": 3,
         "sprite": {
-            "file": "assets/musuh/slime.png",
-            "frame_size": [32, 32],
-            "scale": 2,
+            "file": "assets/musuh/orc.png",
+            "frame_size": [
+                100,
+                100
+            ],
+            "scale": 3,
+            "anchor": [
+                55,
+                49
+            ],
             "side_faces": "right",
             "animations": {
                 "idle": {
-                    "side": {"row": 0, "count": 4, "fps": 6}
+                    "side": {
+                        "row": 0,
+                        "count": 6,
+                        "fps": 6
+                    }
                 },
                 "walk": {
-                    "side": {"row": 1, "count": 6, "fps": 8}
+                    "side": {
+                        "row": 1,
+                        "count": 8,
+                        "fps": 10
+                    }
                 }
             }
         }

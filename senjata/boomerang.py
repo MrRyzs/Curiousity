@@ -1,8 +1,11 @@
 import pygame
+from systems import audio
 from systems.assets import load_frame
 
 class Boomerang:
-    def __init__(self, damage, dur, range, speed):
+    def __init__(self, damage, dur, range, speed, sfx_swing=None, sfx_hit=None):
+        self.sfx_swing = sfx_swing
+        self.sfx_hit = sfx_hit
         self.damage = damage
         self.dur = dur
         self.range = range
@@ -58,6 +61,7 @@ class Boomerang:
                 if self.pos.distance_to(musuh.pos) <= self.rad + musuh.rad:
                     musuh.terserang(self.damage)
                     self.hit.add(musuh)
+                    audio.play(self.sfx_hit)
 
             if tangkap:
                 self.pos = None
@@ -94,6 +98,7 @@ class Boomerang:
         self.kembali = False
         self.hit.clear()
         self.timer = self.dur
+        audio.play(self.sfx_swing)
 
         return True
 
