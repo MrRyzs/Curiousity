@@ -14,7 +14,7 @@ from senjata.sabit import Sabit
 from senjata.pedang import Pedang
 from skill.summon_skeleton import SummonSkeleton
 from systems import audio, upgrade
-from systems.assets import read_json
+from systems.assets import read_json, gambar_latar
 from systems.spawn import Spawn
 from systems.spawn_boss import SpawnBoss
 
@@ -98,7 +98,7 @@ class Game:
         self.spawn = Spawn(
             daftar_musuh=self.data_musuh,
             jeda=1.5,
-            limit_musuh=6,
+            limit_musuh=20,
             total=None,
         )
 
@@ -617,7 +617,13 @@ class Game:
         self.tampilan.tampil()
 
     def gambar_dunia(self):
-        self.layar.fill(tema.LATAR)
+        # Latar arena: berganti saat boss muncul
+        gambar_latar(
+            self.layar,
+            "assets/arena/boss.png" if self.list_boss else "assets/arena/battle.png",
+            self.cam,
+            tema.LATAR,
+        )
 
         for musuh in self.list_musuh: musuh.gambar(self.layar, self.cam)
         for boss in self.list_boss: boss.gambar(self.layar, self.cam)

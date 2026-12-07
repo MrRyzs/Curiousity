@@ -83,7 +83,7 @@
         "spd": 105,
         "atk": 28,
         "aspd": 0.8,
-        "muncul_setelah": 120,
+        "muncul_setelah": 180,
         "bobot": 3,
         "sprite": {
             "file": "assets/musuh/orc.png",

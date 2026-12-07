@@ -2,6 +2,7 @@ import pygame
 
 from systems import audio
 from ui import tema
+from systems.assets import gambar_latar
 
 class Menu:
     def __init__(self, title = "Curiousity", select = None):
@@ -21,7 +22,7 @@ class Menu:
         return self.select[self.index]
 
     def gambar(self, layar):
-        layar.fill(tema.LATAR)
+        gambar_latar(layar, "assets/ui/menu/latar.png", cadangan=tema.LATAR)
 
         lebar, tinggi = layar.get_size()
 

@@ -45,3 +45,13 @@ Font kartu bisa diganti dengan menaruh file `ui/font/levelup.ttf`. Tanpa file it
 ## Sprite karakter, musuh, boss
 
 Ukuran frame, baris, jumlah frame, dan fps diatur di bagian `sprite` pada JSON masing-masing (lihat README utama).
+
+## Latar (background)
+
+| File | Ukuran | Fungsi |
+| --- | --- | --- |
+| `ui/menu/latar.png` | 1200 x 675 | Latar semua menu (utama, pilih karakter/mode, settings, pause, game over, stage clear). Otomatis diskalakan jika ukuran kanvas berbeda. |
+| `arena/battle.png` | 512 x 512 (seamless) | Lantai arena saat battle. Diulang tanpa batas dan bergeser mengikuti kamera. |
+| `arena/boss.png` | 512 x 512 (seamless) | Lantai arena saat boss muncul; kembali ke `battle.png` setelah boss kalah. |
+
+Tile arena harus seamless (tepi kiri nyambung ke kanan, atas ke bawah). Ukuran tile bebas. Jika file hilang, game memakai warna polos `tema.LATAR`.

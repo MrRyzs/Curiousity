@@ -107,3 +107,34 @@ def muat_gambar(nmfile):
             _cache_opsional[nmfile] = None
 
     return _cache_opsional[nmfile]
+
+
+# Latar bergambar. cam=None -> satu gambar memenuhi layar (menu).
+# cam diisi -> gambar diulang (tile) dan ikut bergeser mengikuti kamera (arena).
+_cache_latar = {}
+
+def gambar_latar(layar, nmfile, cam=None, cadangan=(0, 0, 0)):
+    if nmfile not in _cache_latar:
+        gambar = muat_gambar(nmfile)
+        _cache_latar[nmfile] = gambar.convert() if gambar else None
+
+    gambar = _cache_latar[nmfile]
+
+    if gambar is None:
+        layar.fill(cadangan)
+        return
+
+    if cam is None:
+        if gambar.get_size() != layar.get_size():
+            gambar = pygame.transform.smoothscale(gambar, layar.get_size())
+            _cache_latar[nmfile] = gambar
+        layar.blit(gambar, (0, 0))
+        return
+
+    lb, tg = gambar.get_size()
+    x0 = -int(cam.x) % lb - lb
+    y0 = -int(cam.y) % tg - tg
+
+    for y in range(y0, layar.get_height(), tg):
+        for x in range(x0, layar.get_width(), lb):
+            layar.blit(gambar, (x, y))

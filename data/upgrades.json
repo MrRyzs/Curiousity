@@ -7,7 +7,7 @@
         "jarak_kartu": 28,
         "jeda_input": 0.4,
         "judul_kecil": "LEVEL UP",
-        "judul": "Buat karaktermu lebih kuat!",
+        "judul": "Buat bintangmu lebih terang.",
         "subjudul": "Pilih satu upgrade. Waktu berhenti selama memilih.",
         "font": "assets/ui/font/levelup.ttf",
         "gambar": {
